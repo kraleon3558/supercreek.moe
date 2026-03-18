@@ -4,7 +4,7 @@
 }
 
 body {
-    background-color: #E77471;
+    background-color: #79C0DC;
     font-family: 'Roboto', sans-serif;
     font-size: 1.5em;
     color: white;
@@ -35,6 +35,11 @@ h2 {
     font-size: 1.5em;    
 }
 
+h3 {
+    text-align: center;
+    font-size: 1em;
+}
+
 hr {
     border-bottom: 6px dashed white;
     border-top: none;
@@ -55,16 +60,16 @@ hr {
 }
 
 #counter-container > p {
-    text-shadow: #E77471 0 0 10px,#E77471 0 0 10px,#E77471 0 0 10px,#E77471 0 0 10px,#E77471 0 0 10px;
+    text-shadow: #79C0DC 0 0 10px,#79C0DC 0 0 10px,#79C0DC 0 0 10px,#79C0DC 0 0 10px,#79C0DC 0 0 10px;
 }
 
 #counter {
-    color: #574f84;
+    color: #5275C6;
     font-size: 2em;
 }
 
 #counter-button {
-    background-color: #574f84;
+    background-color: #5275C6;
     border: none;
     border-radius: 16px;
     color: white;
@@ -77,7 +82,7 @@ hr {
 }
 
 #counter-button:hover {
-    background-color: #2d2463;
+    background-color: #262955;
 }
 
 #implementation-container {
