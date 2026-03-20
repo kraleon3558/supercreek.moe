@@ -1,4 +1,5 @@
 //#region Global Variables
+// counter sfx
 var audioList = [
     new Audio("audio/spoil.ogg"),
     new Audio("audio/araara1.ogg"),
@@ -22,24 +23,13 @@ var msnry;
 
 var playerReady = false;
 
+
+// TODO: add the concerts. it sucks not knowing how to mod umamusume and being global
+// so i dont have access to all of the concerts so i may have to use other people's videos
 var videoIds = [
-    "bVzgjJaer3c",
-    "sGvUskSGjFo",
-    "eYdFB3sLo5w",
-    "iMzUHmmtQwE",
-    "53ewYaWqGq8",
-    "jCW3VvZTtNY",
-    "ckgzzAenSlY",
-    "lve4fQCDkYM",
-    "kegnEMOWB0M",
-    "p3aTquKnurc",
-    "GcolMHePx3A",
-    "vqEl8J-qeeY",
-    "V2iBsCavd_M",
-    "A86sC2Fl9Ow",
-    "KMIbHH837m0",
-    "669D-6Pys20"
+    "L1x6ylQxaa4"
 ]
+
 
 const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
 //#endregion
@@ -47,7 +37,7 @@ const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
 //#region Autostart
 function autorun() {                
     loadVideos();
-    squishMuns();
+    // squishMuns(); // until i get my own backend up this stays commented out
     loadImages();
     removePreloads();
     updateCountdown();
@@ -98,6 +88,9 @@ function loadVideos() {
         thumbnail.alt = "";
         thumbnail.onclick = function(){createPlayer(videoId, playerId, thumbnailId)};
         videoItem.appendChild(thumbnail);
+
+        // TODO: add a way to layer text (white w/ moderately thick black outline) over the thumbnail of the concert/song name while still letting the image be fully clickable, if possible. this way i dont have to add it to the youtube thumbnail or worry about having to host all the youtube vids myself
+        // this will probably require the videoIds data structure to be refactored
 
         var player = document.createElement("div");
         player.id = playerId;
@@ -183,25 +176,43 @@ function counterClick() {
     animateTannhauser(audio);
 }
 
+// function playMun() {
+//     var audio;
+
+//     if (firstSquish) {
+//         firstSquish = false;
+//         audio = audioList[0].cloneNode();
+//     } else {
+//         var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
+//         audio = audioList[random].cloneNode();
+//     }
+
+//     audio.play();
+//     return audio;
+// }
+
+// this replacement trick makes it so that firstSquish doesnt have to be checked false every time
+// the performance impact is negligible but its good to learn
 function playMun() {
-    var audio;
-
-    if (firstSquish) {
-        firstSquish = false;
-        audio = audioList[0].cloneNode();
-    } else {
-        var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
-        audio = audioList[random].cloneNode();
-    }
-
+    // Initial logic
+    var audio = audioList[0].cloneNode();
     audio.play();
+
+    // Replace this function with the optimized version
+    playMun = function () {
+        var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
+        var audio = audioList[random].cloneNode();
+        audio.play();
+        return audio;
+    };
+
     return audio;
 }
 
 function animateTannhauser(audio) {
     var random = Math.floor(Math.random() * 2) + 1;
     var elem = document.createElement("img");
-    elem.src = `img/ChibiTannhauser${random}.png`;
+    elem.src = `img/ChibiCreek${random}.png`;
     elem.style.position = "fixed";
     elem.style.zIndex = "99";
     elem.style.pointerEvents = "none";
