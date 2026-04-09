@@ -37,32 +37,33 @@ const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
 //#region Autostart
 function autorun() {                
     loadVideos();
-    // squishMuns(); // until i get my own backend up this stays commented out
+    // coddle(); TODO: until i get my own backend up this stays commented out
+    // backend will be
     loadImages();
     removePreloads();
     updateCountdown();
 }
 
-function squishMuns() {
-    setMunCounter();
-    setTimeout(squishMuns, 3000)
+function coddle() {
+    setCoddleCounter();
+    setTimeout(coddle, 3000)
 }
 
-function setMunCounter() {
+function setCoddleCounter() {
     var counterElement = document.getElementById("counter");
     
     var req = new XMLHttpRequest();
     req.onreadystatechange = function() {
         if (this.readyState == 4 && this.status == 200) {
             var data = JSON.parse(this.responseText);
-            counter = data.muns;
+            counter = data.coddles;
             temporaryCounter = 0;
             counterElement.textContent = (counter + lastThreeSecondsCounter).toLocaleString();
         }
     }
 
-    req.open("POST", "https://umapyoi.net/api/v1/mun");
-    var bodyString = JSON.stringify({"muns": lastThreeSecondsCounter})
+    req.open("POST", "https://servercreek.kraleon3558.workers.dev/api/v1/coddle");
+    var bodyString = JSON.stringify({"coddles": lastThreeSecondsCounter})
     temporaryCounter = lastThreeSecondsCounter;
     lastThreeSecondsCounter = 0;
     req.send(bodyString);
@@ -172,7 +173,7 @@ function counterClick() {
     lastThreeSecondsCounter += 1;
     counterElement.textContent = (counter + lastThreeSecondsCounter + temporaryCounter).toLocaleString();
 
-    var audio = playMun();
+    var audio = playCoddle();
     animateTannhauser(audio);
 }
 
@@ -191,15 +192,15 @@ function counterClick() {
 //     return audio;
 // }
 
-// this replacement trick makes it so that firstSquish doesnt have to be checked false every time
-// the performance impact is negligible but its good to learn
-function playMun() {
+function playCoddle() {
     // Initial logic
     var audio = audioList[0].cloneNode();
     audio.play();
 
-    // Replace this function with the optimized version
-    playMun = function () {
+
+    // this replacement trick makes it so that firstSquish doesnt have to be checked false every time
+    // the performance impact is negligible but its good to learn
+    playCoddle = function () {
         var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
         var audio = audioList[random].cloneNode();
         audio.play();
@@ -240,14 +241,14 @@ function animateTannhauser(audio) {
     // before the transition begins
     void elem.offsetWidth;
 
-    // Slide in: deceleration (fast start, gentle stop)
     var slideInMs = 400;
     var slideOutMs = 300;
 
+    // Slide in: deceleration (fast start, gentle stop)
     elem.style.transition = prop + " " + slideInMs + "ms cubic-bezier(0.0, 0.0, 0.2, 1.0)";
     elem.style[prop] = onScreen;
 
-    // When audio finishes, slide back off-screen: acceleration (gentle start, fast exit)
+    // Slide back off-screen: acceleration (gentle start, fast exit)
     audio.addEventListener("ended", function () {
         elem.style.transition = prop + " " + slideOutMs + "ms cubic-bezier(0.4, 0.0, 1.0, 0.0)";
         elem.style[prop] = offScreen;
