@@ -1,7 +1,8 @@
 //#region Global Variables
-// counter sfx
-var audioList = [
-    new Audio("audio/spoil.ogg"),
+// counter sfx: the first click always plays firstCoddleAudio, later clicks
+// pick at random from coddleAudioPool
+var firstCoddleAudio = new Audio("audio/spoil.ogg");
+var coddleAudioPool = [
     new Audio("audio/araara1.ogg"),
     new Audio("audio/ehehehe.ogg"),
     new Audio("audio/iikoiiko.ogg"),
@@ -9,14 +10,13 @@ var audioList = [
     new Audio("audio/yoshiyosh.ogg")
 ];
 
-for (const audio of audioList) {
+for (const audio of [firstCoddleAudio, ...coddleAudioPool]) {
     audio.preload = "auto";
 };
 
 var counter = 0;
 var lastThreeSecondsCounter = 0;
 var temporaryCounter = 0;
-// var firstSquish = true;
 
 var grid_element = document.querySelector("#grid");
 var msnry;
@@ -212,33 +212,16 @@ function counterClick() {
     animateCreek(audio);
 }
 
-// old code
-// function playMun() {
-//     var audio;
-
-//     if (firstSquish) {
-//         firstSquish = false;
-//         audio = audioList[0].cloneNode();
-//     } else {
-//         var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
-//         audio = audioList[random].cloneNode();
-//     }
-
-//     audio.play();
-//     return audio;
-// }
-
 function playCoddle() {
-    // Initial logic
-    var audio = audioList[0].cloneNode();
+    // First click: always the same clip
+    var audio = firstCoddleAudio.cloneNode();
     audio.play();
 
-    // this replacement trick makes it so that firstSquish doesnt have to be checked false every time
+    // this replacement trick makes it so that a "first click" flag doesnt have to be checked every time
     // the performance impact is negligible but its good to learn
     playCoddle = function () {
-        // ignore the magic numbers, this stops [0] from being played
-        var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
-        var audio = audioList[random].cloneNode();
+        var random = Math.floor(Math.random() * coddleAudioPool.length);
+        var audio = coddleAudioPool[random].cloneNode();
         audio.play();
         return audio;
     };
