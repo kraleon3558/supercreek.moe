@@ -32,13 +32,24 @@ var videoIds = [
 
 
 const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
+
+// Backend for the coddle counter, picked from where the page is served so
+// script.js never needs editing between local testing and production:
+//  - localhost / 127.0.0.1 -> local `wrangler dev` on port 8787 (same
+//    hostname as the page; the worker allows any localhost origin locally)
+//  - anywhere else         -> the production worker
+// The production worker rejects localhost origins, so a local page always
+// needs a local worker running.
+const LOCAL_HOSTNAMES = ["localhost", "127.0.0.1"];
+const CODDLE_API_URL = LOCAL_HOSTNAMES.includes(location.hostname)
+    ? `http://${location.hostname}:8787/api/v1/coddle`
+    : "https://servercreek.kraleon3558.workers.dev/api/v1/coddle";
 //#endregion
 
 //#region Autostart
 function autorun() {                
     loadVideos();
-    // coddle(); TODO: until i get my own backend up this stays commented out
-    // backend is at servercreek.kraleon3558.workers.dev
+    coddle();
     loadImages();
     removePreloads();
     updateCountdown();
@@ -62,7 +73,7 @@ function setCoddleCounter() {
         }
     }
 
-    req.open("POST", "https://servercreek.kraleon3558.workers.dev/api/v1/coddle");
+    req.open("POST", CODDLE_API_URL);
     var bodyString = JSON.stringify({"coddles": lastThreeSecondsCounter})
     temporaryCounter = lastThreeSecondsCounter;
     lastThreeSecondsCounter = 0;
