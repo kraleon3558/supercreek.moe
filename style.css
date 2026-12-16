@@ -90,6 +90,43 @@ hr {
     text-align: center;
 }
 
+.thumbnail-wrapper {
+    position: relative;
+    display: block;
+    cursor: pointer;
+}
+
+.thumbnail-wrapper>img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.video-title-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    padding: 4px 10px;
+    text-align: center;
+    line-height: 1.1;
+    pointer-events: none;
+    user-select: none;
+
+    /* Impact + sane fallbacks (see note below) */
+    font-family: Impact, 'Anton', Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    font-weight: 400;
+    /* Impact only ships in one weight */
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    letter-spacing: 0.5px;
+
+    color: #fff;
+    -webkit-text-stroke: 4px #000;
+    /* "moderately thick" — tweak to taste */
+    paint-order: stroke fill;
+    /* draw stroke BEHIND fill, so it doesn't eat glyphs */
+}
+
 #video-subtitle, #gallery-subtitle {
     margin-bottom: 10px;
     text-align: center;
@@ -187,6 +224,7 @@ hr {
     margin-top: 32px;
     margin-bottom: 16px;
 }
+
 
 @media screen and (max-width: 2240px) {
     .grid-item {

@@ -16,7 +16,7 @@ for (const audio of audioList) {
 var counter = 0;
 var lastThreeSecondsCounter = 0;
 var temporaryCounter = 0;
-var firstSquish = true;
+// var firstSquish = true;
 
 var grid_element = document.querySelector("#grid");
 var msnry;
@@ -27,8 +27,8 @@ var playerReady = false;
 // TODO: add the concerts. it sucks not knowing how to mod umamusume and being global
 // so i dont have access to all of the concerts so i may have to use other people's videos
 var videoIds = [
-    "L1x6ylQxaa4"
-]
+    { id: "L1x6ylQxaa4", title: "Umapyoi Legend" }
+];
 
 
 const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
@@ -38,7 +38,7 @@ const IMPLEMENTATED_DATETIME = new Date("2027-07-06T22:00:00Z");
 function autorun() {                
     loadVideos();
     // coddle(); TODO: until i get my own backend up this stays commented out
-    // backend will be
+    // backend is at servercreek.kraleon3558.workers.dev
     loadImages();
     removePreloads();
     updateCountdown();
@@ -73,25 +73,36 @@ function loadVideos() {
     var videoItemContainer = document.getElementById("video-item-container");
     var counter = 0;
 
-    for (const videoId of videoIds) {
+    for (const video of videoIds) {
         counter++;
         let thumbnailId = `thumbnail${counter}`;
         let playerId = `player${counter}`;
 
         var videoItem = document.createElement("div");
         videoItem.classList.add("video-item");
-        videoItem.setAttribute("data-videoId", videoId);
+        videoItem.setAttribute("data-videoId", video.id);
+
+        // Wrapper holds both the image and the overlay title.
+        // It takes the thumbnailId so createPlayer() hides image + title together.
+        var thumbWrapper = document.createElement("div");
+        thumbWrapper.classList.add("thumbnail-wrapper");
+        thumbWrapper.id = thumbnailId;
+        thumbWrapper.onclick = function () { createPlayer(video.id, playerId, thumbnailId); };
 
         var thumbnail = document.createElement("img");
         thumbnail.loading = "lazy";
-        thumbnail.id = thumbnailId;
-        thumbnail.src= `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-        thumbnail.alt = "";
-        thumbnail.onclick = function(){createPlayer(videoId, playerId, thumbnailId)};
-        videoItem.appendChild(thumbnail);
+        thumbnail.src = `https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`;
+        thumbnail.alt = video.title || "";
+        thumbWrapper.appendChild(thumbnail);
 
-        // TODO: add a way to layer text (white w/ moderately thick black outline) over the thumbnail of the concert/song name while still letting the image be fully clickable, if possible. this way i dont have to add it to the youtube thumbnail or worry about having to host all the youtube vids myself
-        // this will probably require the videoIds data structure to be refactored
+        if (video.title) {
+            var titleOverlay = document.createElement("div");
+            titleOverlay.classList.add("video-title-overlay");
+            titleOverlay.textContent = video.title;
+            thumbWrapper.appendChild(titleOverlay);
+        }
+
+        videoItem.appendChild(thumbWrapper);
 
         var player = document.createElement("div");
         player.id = playerId;
@@ -101,6 +112,25 @@ function loadVideos() {
     };
 }
 
+/**
+ * Builds the photo gallery from images.json ([{ link, img }]) in random order.
+ *
+ * Masonry (masonry-layout, loaded from unpkg in index.html) makes a
+ * Pinterest-style grid. Images of different heights are packed into columns
+ * with no vertical gaps. Masonry absolutely positions every `.grid-item`
+ * inside #grid. The column width comes from the CSS (.grid-item width plus
+ * the media queries), not from JS; `percentPosition: true` keeps items
+ * positioned in % so the grid stays aligned when the window resizes.
+ *
+ * An image's real height is unknown until it loads, so:
+ *  - Each <img> gets equal width/height attributes. Because the CSS sets
+ *    width:100%; height:auto, the browser treats them as a 1:1 aspect ratio
+ *    and reserves a square placeholder. The breakpoints in the if/else
+ *    mirror the column counts in style.css (1-6 columns, minus 10px of
+ *    margin).
+ *  - When each image finishes loading, msnry.layout() re-packs the grid
+ *    around its true size.
+ */
 function loadImages() {
     var req = new XMLHttpRequest();
     req.onreadystatechange = function() {
@@ -174,9 +204,10 @@ function counterClick() {
     counterElement.textContent = (counter + lastThreeSecondsCounter + temporaryCounter).toLocaleString();
 
     var audio = playCoddle();
-    animateTannhauser(audio);
+    animateCreek(audio);
 }
 
+// old code
 // function playMun() {
 //     var audio;
 
@@ -197,10 +228,10 @@ function playCoddle() {
     var audio = audioList[0].cloneNode();
     audio.play();
 
-
     // this replacement trick makes it so that firstSquish doesnt have to be checked false every time
     // the performance impact is negligible but its good to learn
     playCoddle = function () {
+        // ignore the magic numbers, this stops [0] from being played
         var random = Math.floor(Math.random() * (audioList.length - 1)) + 1;
         var audio = audioList[random].cloneNode();
         audio.play();
@@ -210,7 +241,7 @@ function playCoddle() {
     return audio;
 }
 
-function animateTannhauser(audio) {
+function animateCreek(audio) {
     var random = Math.floor(Math.random() * 2) + 1;
     var elem = document.createElement("img");
     elem.src = `img/ChibiCreek${random}.png`;
@@ -289,7 +320,7 @@ function createPlayer(videoId, playerId, thumbnailId) {
             }
         });
     } else {
-        setTimeout(createPlayer, 1000)
+        setTimeout(function () { createPlayer(videoId, playerId, thumbnailId); }, 1000);
     }
 }
 
@@ -312,7 +343,7 @@ function updateCountdown() {
     let now = new Date();
 
     if (now >= IMPLEMENTATED_DATETIME) {
-        countdownHeader.textContent = "Machitan is available in the English version now! 🥳🎉 Ei, ei, mun!";
+        countdownHeader.textContent = "Warfare Creek is available in the English version now! 🥳🎉";
         countdownElement.textContent = "";
         return;
     }
@@ -334,4 +365,4 @@ function generateCountdownString(input_seconds) {
 }
 //#endregion
 
-window.onload = autorun();
+window.onload = autorun;
